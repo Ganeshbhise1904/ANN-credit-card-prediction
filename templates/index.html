@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Balance Predictor | ANN AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #080d18;
+    color: #f1f5f9;
+    min-height: 100vh;
+    padding: 35px 16px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.tag {
+    display: inline-block;
+    color: #5eead4;
+    background: #12312f;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+h1 {
+    font-size: clamp(27px, 5vw, 40px);
+    margin: 18px 0 10px;
+}
+
+.header p {
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.card {
+    background: #111b2d;
+    border: 1px solid #25334a;
+    border-radius: 18px;
+    padding: 28px;
+}
+
+.section-title {
+    font-size: 19px;
+    margin: 12px 0 22px;
+    color: #5eead4;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.field label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 9px;
+    color: #e2e8f0;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    background: #0b1322;
+    color: white;
+    outline: none;
+    font-size: 14px;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: #2dd4bf;
+}
+
+.hint {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 7px;
+}
+
+button {
+    width: 100%;
+    margin-top: 28px;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #14b8a6;
+    color: #07151b;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2dd4bf;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.result {
+    display: none;
+    margin-top: 25px;
+    padding: 24px;
+    background: #102a2a;
+    border: 1px solid #14b8a6;
+    border-radius: 13px;
+    text-align: center;
+}
+
+.result h3 {
+    color: #5eead4;
+    margin-bottom: 12px;
+}
+
+.amount {
+    font-size: 34px;
+    font-weight: bold;
+    color: white;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    display: none;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 9px;
+    background: #451d27;
+    color: #fca5a5;
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media(max-width:600px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    .card {
+        padding: 19px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <header class="header">
+        <span class="tag">ARTIFICIAL INTELLIGENCE • ANN</span>
+        <h1>Credit Balance Predictor</h1>
+        <p>Predict estimated credit card balance using an Artificial Neural Network.</p>
+    </header>
+
+    <div class="card">
+
+        <h2 class="section-title">01. Financial Information</h2>
+
+        <form id="predictionForm">
+
+            <div class="grid">
+
+                {% for name, label, hint, minimum, maximum, integer, step in numeric_fields %}
+                <div class="field">
+                    <label for="{{ name }}">{{ label }}</label>
+                    <input
+                        type="number"
+                        id="{{ name }}"
+                        name="{{ name }}"
+                        placeholder="Enter {{ label }}"
+                        min="{{ minimum }}"
+                        max="{{ maximum }}"
+                        step="{{ step }}"
+                        required>
+                    <div class="hint">{{ hint }}</div>
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <h2 class="section-title" style="margin-top:32px;">
+                02. Personal Information
+            </h2>
+
+            <div class="grid">
+
+                {% for name, label, options in categorical_fields %}
+                <div class="field">
+                    <label for="{{ name }}">{{ label }}</label>
+                    <select id="{{ name }}" name="{{ name }}" required>
+                        <option value="">Select {{ label }}</option>
+                        {% for option in options %}
+                        <option value="{{ option }}">{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <button type="submit" id="predictBtn">
+                Predict Credit Balance →
+            </button>
+
+        </form>
+
+        <div class="result" id="result">
+            <h3>Prediction Successful</h3>
+            <p>Estimated Credit Card Balance</p>
+            <div class="amount" id="predictionValue">$0.00</div>
+            <p style="color:#94a3b8;font-size:12px;">
+                Generated by your trained ANN regression model.
+            </p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+    </div>
+
+    <div class="footer">
+        <p>{{ model_name }} | Deep Learning Project</p>
+        <p style="margin-top:8px;">ANN Regression • Balance Prediction</p>
+    </div>
+
+</div>
+
+<script>
+const form = document.getElementById("predictionForm");
+const button = document.getElementById("predictBtn");
+const result = document.getElementById("result");
+const errorBox = document.getElementById("error");
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    result.style.display = "none";
+    errorBox.style.display = "none";
+
+    const data = {};
+
+    {% for name in feature_order %}
+    data["{{ name }}"] = form.elements["{{ name }}"].value;
+    {% endfor %}
+
+    button.disabled = true;
+    button.textContent = "Processing ANN Prediction...";
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const output = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                output.detail || output.error || "Prediction failed."
+            );
+        }
+
+        document.getElementById("predictionValue").textContent =
+            Number(output.prediction).toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD",
+                minimumFractionDigits: 2
+            });
+
+        result.style.display = "block";
+
+    } catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.style.display = "block";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Predict Credit Balance →";
+    }
+});
+</script>
+
+</body>
+</html>
